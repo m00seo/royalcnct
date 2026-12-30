@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Royal Connect</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0e0718;--panel:#1a0f2b;--text:#f1eaff;--muted:#a793c4;--a:#8b3dff;--b:#e0489e;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px Georgia,serif;padding-bottom:env(safe-area-inset-bottom)}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
+header{position:sticky;top:0;display:flex;gap:14px;align-items:center;padding:14px;background:var(--bg);z-index:1}
+header button{font-size:24px}
+.logo{font-weight:bold;letter-spacing:1px;color:#c77dff}
+nav{position:fixed;inset:0 auto 0 0;width:min(82%,320px);background:var(--bg);padding:18px 12px;overflow:auto;transform:translateX(-101%);transition:.25s;z-index:3}
+body.open nav{transform:none}
+#veil{position:fixed;inset:0;backdrop-filter:blur(6px);background:#0007;z-index:2;display:none}
+body.open #veil{display:block}
+.user,.insta{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px;margin:14px 0}
+.user{background:var(--panel)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b))}
+.user small{display:block;color:var(--muted)}
+.insta{justify-content:center;font-weight:bold;background:linear-gradient(90deg,#fdbb45,#e1306c,#6a4bd8)}
+.item{display:flex;width:100%;align-items:center;gap:12px;padding:10px;border-radius:14px;border:1px solid transparent;font-weight:bold;text-align:left}
+.item i{font-style:normal;background:var(--panel);border-radius:11px;padding:8px}
+.item::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted)}
+.item.on{border-color:var(--a);background:var(--panel)}
+.item.on i{background:linear-gradient(135deg,var(--a),var(--b))}
+main{padding:0 14px 24px}
+h1{font-size:24px;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border-radius:16px;overflow:hidden;position:relative}
+.pic{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(135deg,#35175c,#6d2459)}
+.card div{padding:10px}
+.card small{color:var(--muted);display:block;margin-top:3px}
+.fav{position:absolute;top:8px;right:8px;background:#0009;border-radius:50%;width:34px;height:34px}
+dialog{margin:auto;width:92%;max-width:420px;border:0;border-radius:18px;background:var(--panel);color:var(--text);padding:14px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-bottom:10px}
+.slides>*{flex:0 0 100%;scroll-snap-align:center;border-radius:12px}
+p{line-height:1.6}
+header svg{width:42px;height:42px}nav svg{width:96px;height:96px;display:block;margin:auto}nav .logo{text-align:center;margin-top:8px}
+.hero{background:linear-gradient(135deg,#35175c,#6d2459);border-radius:18px;padding:20px;margin-bottom:18px}.hero h2{font-size:28px;line-height:1.15;margin-bottom:8px}
+.cta{display:block;width:100%;text-align:center;margin-top:14px;padding:13px;border-radius:14px;font-weight:bold;background:linear-gradient(90deg,var(--a),var(--b))}
+textarea,select{width:100%;font:inherit;background:var(--panel);color:var(--text);border:1px solid var(--a);border-radius:14px;padding:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header><button id="burger" aria-label="Apri menu">☰</button><svg viewBox="0 0 100 100" role="img" aria-label="Royal Connect"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b3dff"/><stop offset="1" stop-color="#e0489e"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="#170a2b" stroke="url(#g1)" stroke-width="3"/><path d="M27 45l-4-23 15 11 12-17 12 17 15-11-4 23z" fill="#ffcf5c"/><g fill="none" stroke="#fff" stroke-width="5"><circle cx="42" cy="62" r="12"/><circle cx="58" cy="62" r="12"/></g><text x="50" y="87" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">ROYAL</text></svg><span class="logo" id="brand"></span></header>
+<div id="veil"></div>
+<nav>
+  <svg viewBox="0 0 100 100" role="img" aria-label="Royal Connect"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b3dff"/><stop offset="1" stop-color="#e0489e"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="#170a2b" stroke="url(#g2)" stroke-width="3"/><path d="M27 45l-4-23 15 11 12-17 12 17 15-11-4 23z" fill="#ffcf5c"/><g fill="none" stroke="#fff" stroke-width="5"><circle cx="42" cy="62" r="12"/><circle cx="58" cy="62" r="12"/></g><text x="50" y="87" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">ROYAL</text></svg><div class="logo" id="brand2"></div>
+  <div class="user"><span class="avatar" id="av">C</span><span><b id="name">Cliente</b><small>Bentornato 👋</small></span></div>
+  <a class="insta" id="ig" target="_blank">📷 Seguici su Instagram</a>
+  <div id="menu"></div>
+</nav>
+<main><h1 id="title"></h1><div id="view"></div></main>
+<dialog id="box"></dialog>
+<script>
+// ===== MODIFICA QUI =====
+const BRAND="ROYAL CONNECT";
+const INSTAGRAM="https://www.instagram.com/royalconnectit/";
+const PRODOTTI=[
+ // foto: metti i link delle immagini, es. ["foto/a1.jpg","foto/a2.jpg"]
+ {nome:"Prodotto 1",info:"Esempio: racconta qui perché sceglierlo",prezzo:"€ 10",nuovo:true,foto:[]},
+ {nome:"Prodotto 2",info:"Esempio: racconta qui perché sceglierlo",prezzo:"€ 20",nuovo:false,foto:[]},
+ {nome:"Prodotto 3",info:"Esempio: racconta qui perché sceglierlo",prezzo:"€ 30",nuovo:true,foto:[]},
+ {nome:"Prodotto 4",info:"Esempio: racconta qui perché sceglierlo",prezzo:"€ 40",nuovo:false,foto:[]}
+];
+const TG="royalmember0";
+const INFO="Scrivici su Telegram: ti spieghiamo come ordinare.";
+// ========================
+const $=id=>document.getElementById(id);
+const PAGINE=[["🏠","Home"],["🆕","Le Novità"],["🛍️","Catalogo"],["💜","Preferiti"],["⭐","Lascia una recensione"],["📋","Info Ordini"]];
+let fav=[];try{fav=JSON.parse(localStorage.getItem("fav"))||[]}catch(e){}
+let page="Home";
+const pic=src=>src?`<img class="pic" src="${src}" alt="">`:`<span class="pic"></span>`;
+function show(p){
+ page=p;$("title").textContent=p;document.body.classList.remove("open");
+ document.querySelectorAll(".item").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+ if(p==="Lascia una recensione"){$("view").innerHTML=`<p>La tua opinione conta. Raccontaci com’è andata: bastano due righe.</p><select id="voto" aria-label="Voto"><option>⭐⭐⭐⭐⭐</option><option>⭐⭐⭐⭐</option><option>⭐⭐⭐</option><option>⭐⭐</option><option>⭐</option></select><textarea id="rec" rows="5" placeholder="Scrivi la tua recensione"></textarea><button class="cta" data-rec>Invia su Telegram</button><p><small>Si apre la chat: premi Invia per spedirla.</small></p>`;return}
+ if(p==="Info Ordini"){$("view").innerHTML=`<p>${INFO}</p><button class="cta" data-ask="Ciao, vorrei informazioni su come ordinare">Scrivici ora</button>`;return}
+ const list=PRODOTTI.map((x,i)=>[x,i]).filter(([x,i])=>p==="Le Novità"?x.nuovo:p==="Preferiti"?fav.includes(i):true);
+ const hero=p==="Home"?`<section class="hero"><h2>Entra nel mondo Royal Connect 👑</h2><p>Scegli quello che ti piace e scrivici: il tuo prossimo ordine è a un messaggio di distanza.</p><button class="cta" data-go="Catalogo">Scopri il catalogo</button></section>`:"";
+ $("view").innerHTML=hero+(list.length?`<div class="grid">${list.map(([x,i])=>`<article class="card"><button data-open="${i}" style="width:100%;text-align:left">${pic(x.foto[0])}<div><b>${x.nome}</b><small>${x.prezzo}</small></div></button><button class="fav" data-fav="${i}" aria-label="Preferito">${fav.includes(i)?"💜":"🤍"}</button></article>`).join("")}</div>`:"<p>Tocca il cuore su un prodotto per salvarlo qui.</p>");
+}
+const chat=t=>{const u=`https://t.me/${TG}?text=${encodeURIComponent(t)}`;window.Telegram?.WebApp?.initData?Telegram.WebApp.openTelegramLink(u):window.open(u,"_blank")};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-ask]"),g=e.target.closest("[data-go]");
+ if(a)chat(a.dataset.ask);if(g)show(g.dataset.go);
+ if(e.target.closest("[data-rec]")){const t=$("rec").value.trim();t?chat(`Recensione ${$("voto").value}\n${t}`):$("rec").focus()}});
+$("view").onclick=e=>{
+ const f=e.target.closest("[data-fav]"),o=e.target.closest("[data-open]");
+ if(f){const i=+f.dataset.fav;fav=fav.includes(i)?fav.filter(n=>n!==i):[...fav,i];try{localStorage.setItem("fav",JSON.stringify(fav))}catch(e){}show(page)}
+ else if(o){const x=PRODOTTI[o.dataset.open];$("box").innerHTML=`<div class="slides">${(x.foto.length?x.foto:[""]).map(pic).join("")}</div><h1>${x.nome}</h1><p>${x.info}<br><b>${x.prezzo}</b></p><button class="cta" data-ask="Ciao, vorrei ordinare: ${x.nome}">Ordina ora su Telegram</button><form method="dialog"><button class="item">Chiudi</button></form>`;$("box").showModal()}
+};
+$("menu").innerHTML=PAGINE.map(([i,n])=>`<button class="item" data-p="${n}"><i>${i}</i>${n}</button>`).join("");
+$("menu").onclick=e=>{const b=e.target.closest(".item");if(b)show(b.dataset.p)};
+$("burger").onclick=()=>document.body.classList.add("open");
+$("veil").onclick=()=>document.body.classList.remove("open");
+$("brand").textContent=$("brand2").textContent=BRAND;$("ig").href=INSTAGRAM;
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();const n=tg.initDataUnsafe?.user?.first_name;if(n){$("name").textContent=n;$("av").textContent=n[0].toUpperCase()}}
+show("Home");
+</script>
+</body>
+</html>
